@@ -5,7 +5,8 @@
   "sourceRepository": "https://github.com/zemeng5208/winbridge-recovery.git",
   "sourceCommit": "d9e587f458f84f7f20e6859ddbf6681d70c10ddf",
   "localPatches": [
-    "2026-09-04: tolerate only remote marketplace catalog transport/JSON failures and require subsequent local static validation"
+    "2026-09-04: tolerate only remote marketplace catalog transport/JSON failures and require subsequent local static validation",
+    "2026-12-07: report per-plugin version consistency in read-only preflight"
   ],
   "capturedAt": "2026-08-23T07:54:04.6281536+08:00",
   "license": "MIT",
@@ -45,7 +46,7 @@
     },
     {
       "path": "WinBridge-4.0-Preflight.ps1",
-      "sha256": "6129A6AA11B24888496D36DAB9979250E8A0FD90D74E93B05A43966CC0057C9D"
+      "sha256": "B20014CAF60E128F27887A3ED78317F40EC02159EDCE55A6E2876CD023141029"
     }
   ]
 }
