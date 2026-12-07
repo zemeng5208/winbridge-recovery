@@ -52,10 +52,11 @@ function Read-JsonSafe {
 function Get-PluginVersionFromManifest {
   param([Parameter(Mandatory = $true)][string]$PluginRoot)
   $manifest = Join-Path $PluginRoot '.codex-plugin\plugin.json'
-  if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { return $null }
   $json = Read-JsonSafe $manifest
-  if ($null -eq $json) { return $null }
-  return [string]$json.version
+  if ($null -eq $json -or $null -eq $json.PSObject.Properties['version']) { return $null }
+  $version = [string]$json.version
+  if ([string]::IsNullOrWhiteSpace($version)) { return $null }
+  return $version
 }
 
 function Get-RegistryValueSafe {
@@ -225,6 +226,7 @@ try {
 
   $cacheRoot = Join-Path $codexHome 'plugins\cache\openai-bundled'
   $cacheState = [ordered]@{}
+  $pluginVersionConsistency = [ordered]@{}
   foreach ($pluginName in @('browser','chrome','computer-use')) {
     $pluginRoot = Join-Path $cacheRoot $pluginName
     $latestRoot = Join-Path $pluginRoot 'latest'
@@ -238,6 +240,33 @@ try {
       expectedVersionDirectoryExists = [bool]$expectedExists
       latestVersion = $latestVersion
       latestPath = $latestRoot
+    }
+
+    $cachedVersions = @(
+      Get-ChildItem -LiteralPath $pluginRoot -Directory -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -ne 'latest' -and -not ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) } |
+        ForEach-Object {
+          $version = Get-PluginVersionFromManifest $_.FullName
+          if ($version -eq $_.Name) { $version }
+        } |
+        Sort-Object -Unique
+    )
+    $marketplaceVersion = $activeVersions[$pluginName]
+    $firstVersionDivergence = if (-not $expectedVersion) {
+      'package'
+    } elseif ($marketplaceVersion -ne $expectedVersion) {
+      'marketplace'
+    } elseif ($cachedVersions -notcontains $expectedVersion -or ($latestVersion -and $latestVersion -ne $expectedVersion)) {
+      'cache'
+    } else {
+      $null
+    }
+    $pluginVersionConsistency[$pluginName] = [ordered]@{
+      packageVersion = $expectedVersion
+      marketplaceVersion = $marketplaceVersion
+      cachedVersions = $cachedVersions
+      latestVersion = $latestVersion
+      firstVersionDivergence = $firstVersionDivergence
     }
 
     if (-not (Test-Path -LiteralPath $pluginRoot -PathType Container)) {
@@ -345,6 +374,7 @@ try {
       active = $activeVersions
       cache = $cacheState
     }
+    pluginVersionConsistency = $pluginVersionConsistency
     nativeHost = $nativeState
     checks = @($script:Checks)
   }
