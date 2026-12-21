@@ -150,3 +150,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Release.
 卸载器只删除自身清单确认拥有的 `WinBridge-Recovery` 程序目录、快捷方式和卸载注册项，不递归删除用户选择的父目录。默认保留恢复备份，也不会删除官方 Desktop、用户会话或其他 MCP 配置。
 
 详见 [SCOPE-AND-LIMITATIONS.md](SCOPE-AND-LIMITATIONS.md)、[LEGAL-NOTICE.md](LEGAL-NOTICE.md)、[SECURITY.md](SECURITY.md) 和 [TESTING-NOTICE.md](TESTING-NOTICE.md)。
+
+## 许可
+
+本仓库中权利人有权重新授权的自有材料采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。第三方依赖、上游材料和第三方商标不受本次换证影响，继续适用各自条款。已发布版本继续适用发布时的条款；[旧版 MIT 文本](LICENSES/MIT-prior-releases.txt)仅供核对，不构成对新版本的额外授权。
